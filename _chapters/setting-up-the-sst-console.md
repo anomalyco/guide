@@ -73,6 +73,18 @@ Do the same for a **PR environment**.
 
 The two above environments tell the Console that any stage with the name `production` or starting with `pr-` should be auto-deployed to the given AWS account. By default, the stage names are derived from the name of the branch.
 
+Before opening a pull request, set a fallback for `StripeSecretKey`. The secret we [configured for our personal stage]({% link _chapters/handling-secrets-in-sst.md %}) isn't automatically available in a new `pr-` stage. Without a stage-specific value or fallback, the deployment can fail with `SecretMissingError`.
+
+{%change%} Run the following **in your project root**, using credentials for the AWS account selected for your PR environment. Replace the placeholder with your Stripe **test** secret key.
+
+```bash
+$ npx sst secret set StripeSecretKey '<YOUR_STRIPE_SECRET_TEST_KEY>' --fallback
+```
+
+{%note%}
+The fallback is shared by stages in that AWS account that don't have their own value, not just PR stages. Use a test key here and keep production's secret explicitly set on the `production` stage.
+{%endnote%}
+
 So if you _git push_ to a branch called `production`, the SST Console will auto-deploy that to a stage called `production`.
 
 Let's do that next.
